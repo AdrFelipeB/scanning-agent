@@ -8,6 +8,41 @@ Você não precisa saber programar nem instalar nada complicado. Em **3 passos**
 
 ---
 
+## 🛡️ Desafio DIO: especializando o agente em triagem de arquivos
+
+Esta seção documenta a evolução feita no desafio **"Evoluindo o DIO Agent"**, por **André Felipe Pereira Barbosa**, estudante de Sistemas de Informação na UNIMONTES.
+
+### A especialização escolhida
+
+Dei ao DIO Agent a capacidade de fazer **triagem de arquivos suspeitos**: quando o estudante baixa um arquivo (jogo, crack, instalador) e quer saber se é seguro, ou quando o antivírus acusa algo e ele não sabe se é um falso positivo, o agente faz uma análise estática (sem nunca executar o arquivo), explica o que encontrou e dá uma recomendação honesta, com nível de confiança, nunca uma garantia.
+
+Escolhi esse tema porque baixo bastante arquivo da internet, principalmente jogos, e é comum o antivírus acusar coisas que na prática são cracks fazendo patch de binário, não malware de verdade. A ideia não é "furar" o antivírus nem ensinar a ignorá-lo: é ter uma segunda camada de análise que explica o alerta com mais contexto, e que é igualmente honesta quando o risco é real.
+
+### Arquivos criados ou alterados
+
+| Arquivo | O que é |
+|---|---|
+| `skills/suspicious-file-scan/SKILL.md` | O roteiro que o agente segue: contexto, coleta de dados sem executar, checagem de reputação do hash, avaliação de sinais, veredito com nível de confiança |
+| `agent/knowledge/malware-basics.md` | Conceitos de base: tipos de malware, por que cracks disparam alerta, indicador de comprometimento vs falso positivo, hash e reputação, análise estática vs dinâmica |
+| `agent/persona.md` | Novo trecho "Quando o estudante traz um arquivo suspeito", reforçando que o agente nunca executa o arquivo nem orienta ignorar o antivírus |
+| `AGENTS.md` | Nova linha na tabela de skills, nova entrada na base de conhecimento, e uma nova regra em "Limites e cuidados" |
+| `README.md` (este arquivo) | Nova linha na tabela de skills, novo modelo de prompt, e esta seção |
+| `scripts/analisar_arquivo.py` | Script de triagem estática local: hash SHA-256, tipo real pela assinatura binária, detecção de extensão dupla. Roda só localmente, sem rede e sem executar o arquivo analisado |
+| `tests/suspicious-file-scan/` | Dois arquivos de teste (um disfarçado, um normal) e a análise completa com a saída real do script |
+
+### Como rodar
+
+1. Baixe este repositório (Git ou .zip) e abra a pasta no seu harness.
+2. Peça ao agente: `Baixei um arquivo chamado tests/suspicious-file-scan/Crack_Jogo_2024.jpg.exe, ele é seguro?`
+3. O agente deve seguir o processo da skill: perguntar o contexto, rodar `scripts/analisar_arquivo.py` sobre o arquivo, identificar a extensão dupla suspeita, explicar o que isso significa e orientar cautela, sem nunca executar o arquivo.
+4. A análise completa, com a saída real do script nos dois arquivos de teste, está em [`tests/suspicious-file-scan/ANALISE.md`](tests/suspicious-file-scan/ANALISE.md).
+
+### A melhoria que escolhi
+
+Além da triagem estática básica (hash, assinatura binária, extensão dupla), coloquei explicitamente na skill e na persona o princípio de **nunca orientar a ignorar ou desativar um antivírus de verdade**. Isso parecia um risco óbvio desse tema: um agente que ajuda a "driblar" antivírus poderia, sem essa trava, acabar incentivando alguém a rodar um malware de verdade por confiar demais numa análise incompleta. Preferi deixar o agente mais conservador nesse ponto do que arriscar uma recomendação perigosa.
+
+---
+
 ## ✨ Três palavras para começar
 
 - 🧠 **Agente de IA:** um chatbot responde perguntas. Um *agente* vai além: lê, planeja e executa passos para ajudar você a alcançar um objetivo. É a diferença entre alguém que explica o caminho e alguém que caminha junto com você.
@@ -146,43 +181,6 @@ dio-agent/
 ## 🤝 Contribua
 
 Tem uma ideia de skill? Veja [como criar uma skill](skills/README.md) e abra um pull request.
-
----
-
-## 🛡️ Desafio DIO: especializando o agente em triagem de arquivos
-
-Esta seção documenta a evolução feita no desafio **"Evoluindo o DIO Agent"**, por **André Felipe Pereira Barbosa**, estudante de Sistemas de Informação na UNIMONTES.
-
-### A especialização escolhida
-
-Dei ao DIO Agent a capacidade de fazer **triagem de arquivos suspeitos**: quando o estudante baixa um arquivo (jogo, crack, instalador) e quer saber se é seguro, ou quando o antivírus acusa algo e ele não sabe se é um falso positivo, o agente faz uma análise estática (sem nunca executar o arquivo), explica o que encontrou e dá uma recomendação honesta, com nível de confiança, nunca uma garantia.
-
-Escolhi esse tema porque baixo bastante arquivo da internet, principalmente jogos, e é comum o antivírus acusar coisas que na prática são cracks fazendo patch de binário, não malware de verdade. A ideia não é "furar" o antivírus nem ensinar a ignorá-lo: é ter uma segunda camada de análise que explica o alerta com mais contexto, e que é igualmente honesta quando o risco é real.
-
-### Arquivos criados ou alterados
-
-| Arquivo | O que é |
-|---|---|
-| `skills/suspicious-file-scan/SKILL.md` | O roteiro que o agente segue: contexto, coleta de dados sem executar, checagem de reputação do hash, avaliação de sinais, veredito com nível de confiança |
-| `agent/knowledge/malware-basics.md` | Conceitos de base: tipos de malware, por que cracks disparam alerta, indicador de comprometimento vs falso positivo, hash e reputação, análise estática vs dinâmica |
-| `agent/persona.md` | Novo trecho "Quando o estudante traz um arquivo suspeito", reforçando que o agente nunca executa o arquivo nem orienta ignorar o antivírus |
-| `AGENTS.md` | Nova linha na tabela de skills, nova entrada na base de conhecimento, e uma nova regra em "Limites e cuidados" |
-| `README.md` (este arquivo) | Nova linha na tabela de skills, novo modelo de prompt, e esta seção |
-| `scripts/analisar_arquivo.py` | Script de triagem estática local: hash SHA-256, tipo real pela assinatura binária, detecção de extensão dupla. Roda só localmente, sem rede e sem executar o arquivo analisado |
-| `tests/suspicious-file-scan/` | Dois arquivos de teste (um disfarçado, um normal) e a análise completa com a saída real do script |
-
-### Como rodar
-
-1. Baixe este repositório (Git ou .zip) e abra a pasta no seu harness.
-2. Peça ao agente: `Baixei um arquivo chamado tests/suspicious-file-scan/Crack_Jogo_2024.jpg.exe, ele é seguro?`
-3. O agente deve seguir o processo da skill: perguntar o contexto, rodar `scripts/analisar_arquivo.py` sobre o arquivo, identificar a extensão dupla suspeita, explicar o que isso significa e orientar cautela, sem nunca executar o arquivo.
-4. A análise completa, com a saída real do script nos dois arquivos de teste, está em [`tests/suspicious-file-scan/ANALISE.md`](tests/suspicious-file-scan/ANALISE.md).
-
-### A melhoria que escolhi
-
-Além da triagem estática básica (hash, assinatura binária, extensão dupla), coloquei explicitamente na skill e na persona o princípio de **nunca orientar a ignorar ou desativar um antivírus de verdade**. Isso parecia um risco óbvio desse tema: um agente que ajuda a "driblar" antivírus poderia, sem essa trava, acabar incentivando alguém a rodar um malware de verdade por confiar demais numa análise incompleta. Preferi deixar o agente mais conservador nesse ponto do que arriscar uma recomendação perigosa.
-
----
 
 ## 💬 Sobre este projeto
 
