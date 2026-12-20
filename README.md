@@ -11,12 +11,16 @@ Este projeto nasceu como especialização do desafio DIO **"Evoluindo o DIO Agen
 ## 🧠 Como funciona
 
 1. **Contexto primeiro.** O agente pergunta de onde veio o arquivo e o que o antivírus já disse, antes de qualquer conclusão.
-2. **Triagem estática, sem executar nada.** Um script local ([`scripts/analisar_arquivo.py`](scripts/analisar_arquivo.py)) extrai o hash SHA-256, o tipo real do arquivo pela assinatura binária, e detecta sinais de disfarce (como extensão dupla: `jogo.jpg.exe`).
+2. **Triagem estática, sem executar nada.** Um script local ([`scripts/analisar_arquivo.py`](scripts/analisar_arquivo.py)) extrai o hash SHA-256, o tipo real do arquivo pela assinatura binária, a entropia (indício de empacotamento/criptografia) e, em executáveis Windows, a data de compilação e a presença de assinatura digital (Authenticode).
 3. **Checagem de reputação.** O agente usa o hash pra buscar o arquivo em fontes públicas (como o VirusTotal), cruzando o resultado de vários motores de antivírus, não só um.
 4. **Veredito com nível de confiança.** Nunca "100% seguro": o agente separa sinal real de risco de ruído comum (cracks e keygens fazem patch de binário, o que soa parecido com malware pra um antivírus genérico, sem necessariamente ser malicioso).
 5. **Recomendação, não garantia.** Se o risco for incerto, a orientação é testar em uma máquina virtual isolada antes de rodar na máquina principal. Se o risco for real, o agente é direto sobre isso, mesmo que você queira "só mais uma opinião".
 
 O princípio mais importante do projeto: **o agente nunca executa o arquivo que está analisando, e nunca orienta a ignorar ou desativar um antivírus de verdade.** Ele complementa a sua decisão, nunca a substitui.
+
+### Também dá pra escanear uma pasta inteira, ou o computador todo
+
+Além de analisar um arquivo por vez, o agente consegue varrer um volume grande de arquivos de uma vez (uma pasta, ou um disco inteiro) com [`scripts/varrer_pasta.py`](scripts/varrer_pasta.py). Em vez de calcular o hash completo de cada arquivo (o que seria lento demais num disco inteiro), essa varredura faz uma passada rápida olhando só os primeiros bytes de cada arquivo, e aprofunda a análise (hash, entropia, assinatura) só nos poucos arquivos que forem sinalizados. Veja a skill [`skills/full-scan/SKILL.md`](skills/full-scan/SKILL.md).
 
 ---
 
@@ -44,6 +48,16 @@ O antivírus [disse algo / não disse nada].
 Ele é seguro?
 ```
 
+Ou peça uma varredura completa:
+
+```
+Faz uma varredura completa na minha pasta de Downloads.
+```
+
+```
+Quero escanear meu computador inteiro em busca de arquivo suspeito.
+```
+
 ---
 
 ## 🗂️ Estrutura do repositório
@@ -58,27 +72,32 @@ Ele é seguro?
 │       └── malware-basics.md  Tipos de malware, falso positivo vs risco real, hash e reputação
 ├── skills/
 │   ├── README.md
-│   └── suspicious-file-scan/
-│       └── SKILL.md         O processo de triagem passo a passo
+│   ├── suspicious-file-scan/
+│   │   └── SKILL.md         O processo de triagem de um arquivo, passo a passo
+│   └── full-scan/
+│       └── SKILL.md         O processo de varredura em pasta/disco inteiro
 ├── scripts/
-│   └── analisar_arquivo.py  Triagem estática local: hash, tipo real, extensão dupla
+│   ├── analisar_arquivo.py  Análise profunda de um arquivo: hash, entropia, assinatura digital
+│   └── varrer_pasta.py      Varredura rápida de uma pasta/disco inteiro
 └── tests/
-    └── suspicious-file-scan/  Arquivos de teste e evidência real da análise
+    ├── suspicious-file-scan/  Testes da análise de arquivo único, com evidência real
+    └── varredura-lote/        Testes da varredura em lote, com evidência real
 ```
 
 ---
 
 ## 🔍 Testando você mesmo
 
-A pasta [`tests/suspicious-file-scan/`](tests/suspicious-file-scan/) tem dois arquivos de teste (nenhum é malware de verdade) e a análise completa com a saída real do script em [`ANALISE.md`](tests/suspicious-file-scan/ANALISE.md):
-
-- `Crack_Jogo_2024.jpg.exe`: nome com extensão dupla disfarçada de imagem. A triagem identifica corretamente o disfarce.
-- `leia-me.txt`: arquivo de texto comum, sem nenhum alerta.
-
-Rode você mesmo:
+**Análise de um arquivo:** a pasta [`tests/suspicious-file-scan/`](tests/suspicious-file-scan/) tem arquivos de teste (nenhum é malware de verdade) e a evidência real em [`ANALISE.md`](tests/suspicious-file-scan/ANALISE.md):
 
 ```
 python3 scripts/analisar_arquivo.py tests/suspicious-file-scan/Crack_Jogo_2024.jpg.exe
+```
+
+**Varredura em lote:** a pasta [`tests/varredura-lote/`](tests/varredura-lote/) tem uma estrutura de teste com arquivos normais, um disfarçado e dois executáveis sintéticos (um sem assinatura, outro com um bloco de assinatura simulado), com a evidência real em [`VARREDURA.md`](tests/varredura-lote/VARREDURA.md):
+
+```
+python3 scripts/varrer_pasta.py tests/varredura-lote
 ```
 
 ---

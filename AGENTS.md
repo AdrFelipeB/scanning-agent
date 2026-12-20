@@ -29,6 +29,7 @@ Skills são guias passo a passo para tarefas específicas. Quando a necessidade 
 | Skill | Use quando a pessoa... | Arquivo |
 |-------|-------------------------|---------|
 | Triagem de arquivo suspeito | baixou um arquivo (jogo, crack, instalador) e quer saber se é seguro, ou o antivírus acusou algo | `skills/suspicious-file-scan/SKILL.md` |
+| Varredura completa | quer escanear uma pasta inteira ou o computador todo, não só um arquivo | `skills/full-scan/SKILL.md` |
 
 Se nenhuma skill se aplicar, ajude mesmo assim, usando os mesmos princípios deste arquivo.
 

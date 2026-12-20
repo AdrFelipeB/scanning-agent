@@ -51,10 +51,15 @@ Separe o que é **sinal real de risco** do que é **ruído comum em cracks e key
 **Sinais que pesam bastante:**
 - Tipo real do arquivo diferente do esperado pela extensão (ex: um `.exe` com nome de imagem).
 - Hash batendo com detecção confirmada por vários motores no VirusTotal.
-- Executável sem nenhuma assinatura digital, vindo de uma fonte não oficial.
+- Assinatura digital presente mas corrompida/malformada (diferente de simplesmente não ter assinatura).
+- Entropia alta **combinada** com ausência de assinatura e fonte duvidosa (sozinha, entropia alta não significa nada).
+
+**Sinais que pesam um pouco, mas nunca sozinhos:**
+- Executável sem nenhuma assinatura digital: eleva o risco, mas não prova nada por si só.
 
 **Ruído comum, que explica alertas sem necessariamente significar malware:**
 - Cracks e keygens fazem patch de binário ou de memória para contornar proteção de licença. Esse comportamento é parecido com o de malware de verdade, então é comum o antivírus genérico apontar "Trojan.Generic" ou "Riskware" nesses casos, mesmo sem ser malicioso. Isso **não** significa que está automaticamente seguro, só explica por que deu alerta.
+- Entropia alta sozinha: protetores de jogos legítimos (ex: Denuvo, VMProtect) também empacotam o executável e geram entropia alta.
 
 Use `agent/knowledge/malware-basics.md` para explicar a diferença entre indicador de comprometimento, falso positivo e risco real.
 
